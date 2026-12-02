@@ -1,7 +1,6 @@
 import { io } from 'socket.io-client'
+import { API_URL } from './config'
 
-const socket = io(
-  'https://intellmeet-backend-kzpi.onrender.com'
-)
+const socket = io(API_URL)
 
 export default socket

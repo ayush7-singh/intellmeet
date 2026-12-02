@@ -6,6 +6,10 @@ const {
   createMeeting,
   getMeetings,
   getMeetingById,
+  joinMeeting,
+  addTranscriptEntry,
+  transcribeAudioChunk,
+  generateSummary,
   updateMeeting,
   deleteMeeting,
 } = require('../controllers/meetingController')
@@ -18,6 +22,11 @@ router
   .route('/')
   .post(protect, createMeeting)
   .get(protect, getMeetings)
+
+router.post('/:id/join', protect, joinMeeting)
+router.post('/:id/transcript', protect, addTranscriptEntry)
+router.post('/:id/audio-transcript', protect, transcribeAudioChunk)
+router.post('/:id/summary', protect, generateSummary)
 
 router
   .route('/:id')

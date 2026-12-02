@@ -1,102 +1,114 @@
 import { useState } from 'react'
-
-import { useNavigate } from 'react-router-dom'
-
-import { useAuth } from '../context/AuthContext'
-
+import type { FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-
+import { FaArrowLeft, FaVideo } from 'react-icons/fa'
+import { useAuth } from '../context/AuthContext'
+import { API_URL } from '../config'
 import '../App.css'
 
 export default function Login() {
   const [email, setEmail] = useState('')
-
   const [password, setPassword] = useState('')
-
   const [loading, setLoading] = useState(false)
-
-  const [errorMessage, setErrorMessage] =
-    useState('')
+  const [errorMessage, setErrorMessage] = useState('')
 
   const { login } = useAuth()
-
   const navigate = useNavigate()
+  const location = useLocation()
+  const redirectTarget =
+    (location.state as { from?: string } | null)?.from || '/dashboard'
 
-  const handleLogin = async () => {
+  const handleLogin = async (e: FormEvent) => {
+    e.preventDefault()
     try {
       setLoading(true)
-
       setErrorMessage('')
 
-      const { data } = await axios.post(
-        'https://intellmeet-backend-kzpi.onrender.com/api/auth/login',
-        {
-          email,
-          password,
-        }
-      )
+      const { data } = await axios.post(`${API_URL}/api/auth/login`, {
+        email,
+        password,
+      })
 
       login(data)
-
-      navigate('/dashboard')
-    } catch (error: any) {
-      setErrorMessage(
-        error.response?.data?.message ||
-          'Login Failed'
-      )
+      navigate(redirectTarget, { replace: true })
+    } catch (error: unknown) {
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message
+        : undefined
+      setErrorMessage(message || 'Login Failed')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="login-page">
-      <div className="login-card">
-        <h1>Welcome Back</h1>
+    <div className="auth-page">
+      <div className="auth-card">
+        <Link to="/" className="back-link">
+          <FaArrowLeft /> Back to home
+        </Link>
 
-        <p>
-          Login to continue your AI-powered
-          meetings
-        </p>
+        <div className="logo">
+          <span className="logo-mark">
+            <FaVideo />
+          </span>
+          <span>IntellMeet</span>
+        </div>
 
-        {errorMessage && (
-          <p
-            style={{
-              color: 'red',
-              marginBottom: '10px',
-            }}
+        <div className="auth-header">
+          <h1>Sign in</h1>
+          <p>Continue to your meetings and video rooms</p>
+        </div>
+
+        {errorMessage && <div className="auth-error">{errorMessage}</div>}
+
+        <form className="auth-form" onSubmit={(e) => void handleLogin(e)}>
+          <div className="field-group">
+            <label className="field-label" htmlFor="login-email">
+              Email
+            </label>
+            <input
+              id="login-email"
+              className="input-control"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="login-password">
+              Password
+            </label>
+            <input
+              id="login-password"
+              className="input-control"
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={loading}
           >
-            {errorMessage}
-          </p>
-        )}
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
 
-        <input
-          type="email"
-          placeholder="Email Address"
-          value={email}
-          onChange={(e) =>
-            setEmail(e.target.value)
-          }
-        />
-
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) =>
-            setPassword(e.target.value)
-          }
-        />
-
-        <button
-          className="login-btn"
-          onClick={handleLogin}
-          disabled={loading}
-        >
-          {loading
-            ? 'Signing In...'
-            : 'Sign In'}
-        </button>
+        <p className="auth-footer">
+          New to IntellMeet?{' '}
+          <Link to="/register" state={location.state}>
+            Create an account
+          </Link>
+        </p>
       </div>
     </div>
   )

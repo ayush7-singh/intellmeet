@@ -33,9 +33,44 @@ const meetingSchema = mongoose.Schema(
       ref: 'User',
     },
 
+    transcript: [
+      {
+        speaker: {
+          type: String,
+          required: true,
+        },
+        text: {
+          type: String,
+          required: true,
+        },
+        source: {
+          type: String,
+          default: 'speech',
+        },
+        timestamp: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+
     summary: {
       type: String,
       default: '',
+    },
+
+    summaryMeta: {
+      provider: {
+        type: String,
+        default: '',
+      },
+      generatedAt: {
+        type: Date,
+      },
+      pointsCount: {
+        type: Number,
+        default: 0,
+      },
     },
   },
   {
@@ -43,7 +78,4 @@ const meetingSchema = mongoose.Schema(
   }
 )
 
-module.exports = mongoose.model(
-  'Meeting',
-  meetingSchema
-)
+module.exports = mongoose.model('Meeting', meetingSchema)
